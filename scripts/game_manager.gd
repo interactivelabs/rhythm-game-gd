@@ -52,6 +52,9 @@ var level := 0
 ## Score when the current level started, so per-level things (e.g. night falling
 ## after enough gold) can count only this level's gold (see level_score()).
 var level_start_score := 0
+## True while the start screen is up (only when the game first launches). No
+## run can start and the player can't move until it's dismissed.
+var start_screen_open := true
 ## True once the player has started the run (pressed right), until it ends.
 var is_running := false
 ## True once the run has ended (finished or died). A new run needs a restart.
@@ -81,9 +84,10 @@ func _process(delta: float) -> void:
 		run_seconds_changed.emit(now)
 
 
-## Starts the run: the world begins scrolling. Does nothing if already running.
+## Starts the run: the world begins scrolling. Does nothing if already running
+## or while the start screen is up.
 func start_run() -> void:
-	if is_running or is_over:
+	if is_running or is_over or start_screen_open:
 		return
 	is_running = true
 	scroll_speed = BASE_SCROLL_SPEED

@@ -2,14 +2,12 @@ extends CanvasLayer
 ## Shown when a level ends.
 ##
 ## Level finished (the song played to the end): "Level N Complete!" with the
-## run's gold and time so far, and two choices: Next Level (next song, faster
-## speed-up, keeping gold and health) or End Run. Ending the run asks for a
-## name, adds the run to the Leaderboard and shows the top scores with the new
-## one highlighted, then offers Play Again / Quit.
+## run's gold and time so far, and Next Level (next song, faster speed-up,
+## keeping gold and health) or Restart Run (back to level 1).
 ##
-## Health ran out: "Game Over" with Play Again / Quit. A run that dies isn't
-## recorded, so after each level the player chooses between banking their gold
-## and risking it for more.
+## Health ran out: "Game Over". That's the end of the run, so the player types a
+## name, which adds the run to the Leaderboard; the screen then shows the top
+## scores with the new one highlighted, and Restart Run / Quit.
 ##
 ## Like the HUD, it only reacts to GameManager's signals.
 
@@ -38,8 +36,7 @@ const FOCUS_TINT := Color(1.2, 1.2, 1.2)
 @onready var save_button: Button = %SaveButton
 @onready var scores: GridContainer = %Scores
 @onready var next_level_button: Button = %NextLevelButton
-@onready var end_run_button: Button = %EndRunButton
-@onready var play_again_button: Button = %PlayAgainButton
+@onready var restart_button: Button = %RestartButton
 @onready var quit_button: Button = %QuitButton
 
 
@@ -47,13 +44,12 @@ func _ready() -> void:
 	hide()
 	GameManager.run_ended.connect(_on_run_ended)
 	next_level_button.pressed.connect(_on_next_level_pressed)
-	end_run_button.pressed.connect(_on_end_run_pressed)
-	play_again_button.pressed.connect(_on_play_again_pressed)
+	restart_button.pressed.connect(_on_restart_pressed)
 	quit_button.pressed.connect(_on_quit_pressed)
 	save_button.pressed.connect(_submit_name)
 	name_edit.text_submitted.connect(_submit_name.unbind(1))
 	name_edit.max_length = Leaderboard.MAX_NAME_LENGTH
-	for button: Button in [next_level_button, end_run_button, play_again_button, quit_button, save_button]:
+	for button: Button in [next_level_button, restart_button, quit_button, save_button]:
 		button.focus_entered.connect(func(): button.modulate = FOCUS_TINT)
 		button.focus_exited.connect(func(): button.modulate = Color.WHITE)
 
@@ -63,9 +59,13 @@ func _on_run_ended(completed: bool) -> void:
 	ribbon.theme_type_variation = &"WinRibbon" if completed else &"LoseRibbon"
 	score_label.text = str(GameManager.score)
 	time_label.text = _format_time(GameManager.run_time)
-	name_entry.visible = false
 	scores.visible = false
-	_show_buttons(completed)
+	name_entry.visible = not completed
+	next_level_button.visible = completed
+	# Quitting makes no sense in a browser tab, and mid-run there's Restart Run.
+	quit_button.visible = not completed and not OS.has_feature("web")
+	# The main choice is blue: Next Level on a win, Restart Run after dying.
+	restart_button.theme_type_variation = &"RedButton" if completed else &"BlueButton"
 
 	await get_tree().create_timer(show_delay_won if completed else show_delay_lost).timeout
 	root.modulate.a = 0.0
@@ -74,29 +74,7 @@ func _on_run_ended(completed: bool) -> void:
 	if completed:
 		next_level_button.grab_focus()
 	else:
-		play_again_button.grab_focus()
-
-
-## level_choice = true shows Next Level / End Run, false shows Play Again / Quit.
-func _show_buttons(level_choice: bool) -> void:
-	next_level_button.visible = level_choice
-	end_run_button.visible = level_choice
-	play_again_button.visible = not level_choice
-	# Quitting makes no sense in a browser tab.
-	quit_button.visible = not level_choice and not OS.has_feature("web")
-
-
-func _on_next_level_pressed() -> void:
-	GameManager.next_level()
-	get_tree().reload_current_scene()
-
-
-## Ends the run here: asks for a name to put it on the leaderboard.
-func _on_end_run_pressed() -> void:
-	next_level_button.hide()
-	end_run_button.hide()
-	name_entry.show()
-	name_edit.grab_focus()
+		name_edit.grab_focus()
 
 
 ## Saves the run under the typed name and swaps the name entry for the scores.
@@ -106,11 +84,10 @@ func _submit_name() -> void:
 	var rank := Leaderboard.add_entry(name_edit.text, GameManager.score, GameManager.run_time, GameManager.level + 1)
 	name_entry.hide()
 	_show_scores(rank)
-	_show_buttons(false)
-	play_again_button.grab_focus()
+	restart_button.grab_focus()
 
 
-## Fills the scores grid (rank, name, levels, gold, time), highlighting `highlight`.
+## Fills the scores grid (rank, name, level, gold, time), highlighting `highlight`.
 func _show_scores(highlight: int) -> void:
 	for child in scores.get_children():
 		scores.remove_child(child)
@@ -125,7 +102,7 @@ func _show_scores(highlight: int) -> void:
 
 func _add_score_row(rank: int, highlighted: bool) -> void:
 	var entry: Dictionary = Leaderboard.entries[rank]
-	var cells := ["%d." % (rank + 1), entry.name, "Lv %d" % entry.get("levels", 1), str(entry.score), _format_time(entry.time)]
+	var cells := ["%d." % (rank + 1), entry.name, "Lv %d" % entry.get("level", 1), str(entry.score), _format_time(entry.time)]
 	for i in cells.size():
 		var label := Label.new()
 		label.text = cells[i]
@@ -141,7 +118,13 @@ static func _format_time(seconds: float) -> String:
 	return "%02d:%02d" % [s / 60, s % 60]
 
 
-func _on_play_again_pressed() -> void:
+func _on_next_level_pressed() -> void:
+	GameManager.next_level()
+	get_tree().reload_current_scene()
+
+
+## Throws the current run away and starts a new one from level 1.
+func _on_restart_pressed() -> void:
 	GameManager.reset()
 	get_tree().reload_current_scene()
 

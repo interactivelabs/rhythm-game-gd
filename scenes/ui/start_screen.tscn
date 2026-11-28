@@ -1,0 +1,93 @@
+[gd_scene format=3 uid="uid://tvoe2v20ghd5"]
+
+[ext_resource type="Script" uid="uid://dl73t4rm6tpmo" path="res://scripts/ui/start_screen.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://dbb2rtwg7mlxv" path="res://resources/ui/end_screen_theme.tres" id="2_theme"]
+
+[node name="StartScreen" type="CanvasLayer" unique_id=6255242]
+layer = 10
+script = ExtResource("1_script")
+
+[node name="Root" type="Control" parent="." unique_id=1494596515]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+
+[node name="Dim" type="ColorRect" parent="Root" unique_id=1701861116]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.05, 0.03, 0.02, 0.45)
+
+[node name="Center" type="CenterContainer" parent="Root" unique_id=2043863215]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Root/Center" unique_id=641724072]
+custom_minimum_size = Vector2(600, 0)
+layout_mode = 2
+theme_type_variation = &"BannerPanel"
+
+[node name="VBox" type="VBoxContainer" parent="Root/Center/Panel" unique_id=1573835412]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Ribbon" type="PanelContainer" parent="Root/Center/Panel/VBox" unique_id=1680506955]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_type_variation = &"WinRibbon"
+
+[node name="TitleLabel" type="Label" parent="Root/Center/Panel/VBox/Ribbon" unique_id=1779655265]
+unique_name_in_owner = true
+layout_mode = 2
+theme_type_variation = &"TitleLabel"
+text = "Rhythm Run"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Controls" type="GridContainer" parent="Root/Center/Panel/VBox" unique_id=2088661801]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 0
+columns = 2
+
+[node name="MoveKeys" type="Label" parent="Root/Center/Panel/VBox/Controls" unique_id=1907318020]
+layout_mode = 2
+theme_type_variation = &"ScoreRowHighlight"
+text = "W / S"
+horizontal_alignment = 2
+
+[node name="MoveAction" type="Label" parent="Root/Center/Panel/VBox/Controls" unique_id=1364674473]
+layout_mode = 2
+theme_type_variation = &"ScoreRowLabel"
+text = "Change lane"
+
+[node name="Buttons" type="HBoxContainer" parent="Root/Center/Panel/VBox" unique_id=244869356]
+layout_mode = 2
+theme_override_constants/separation = 16
+alignment = 1
+
+[node name="StartButton" type="Button" parent="Root/Center/Panel/VBox/Buttons" unique_id=1653371067]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(220, 68)
+layout_mode = 2
+theme_type_variation = &"BlueButton"
+text = "Start Run"
+
+[node name="QuitButton" type="Button" parent="Root/Center/Panel/VBox/Buttons" unique_id=1259006726]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 68)
+layout_mode = 2
+theme_type_variation = &"RedButton"
+text = "Quit"

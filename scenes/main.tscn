@@ -48,6 +48,7 @@
 [ext_resource type="Texture2D" uid="uid://wwnbpe7wlqxr" path="res://assets/UIElements/Icons/Icon_03.png" id="34_coin_icon"]
 [ext_resource type="Script" uid="uid://f67qb3nwuhge" path="res://scripts/night_overlay.gd" id="40_night"]
 [ext_resource type="Shader" uid="uid://c6bx1p68r8qjt" path="res://shaders/night.gdshader" id="41_night_shader"]
+[ext_resource type="PackedScene" path="res://scenes/ui/start_screen.tscn" id="42_start_screen"]
 
 [sub_resource type="ShaderMaterial" id="night_material"]
 shader = ExtResource("41_night_shader")
@@ -138,6 +139,8 @@ script = ExtResource("18_music")
 playlist = Array[AudioStream]([ExtResource("19_song"), ExtResource("19_song2")])
 
 [node name="EndScreen" parent="." unique_id=216892611 instance=ExtResource("20_end_screen")]
+
+[node name="StartScreen" parent="." unique_id=731948205 instance=ExtResource("42_start_screen")]
 
 [node name="SoundEffects" type="Node" parent="." unique_id=2027389986 node_paths=PackedStringArray("pickups", "enemies")]
 script = ExtResource("21_sfx")

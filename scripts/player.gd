@@ -39,8 +39,8 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	# No lane changes once the run is over.
-	if not GameManager.is_over:
+	# No lane changes on the start screen or once the run is over.
+	if not GameManager.is_over and not GameManager.start_screen_open:
 		if Input.is_action_just_pressed("move_up"):
 			_move_lane(-1)
 		elif Input.is_action_just_pressed("move_down"):

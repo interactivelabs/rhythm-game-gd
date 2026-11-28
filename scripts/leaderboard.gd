@@ -2,7 +2,7 @@ extends Node
 ## High scores of completed runs (autoloaded as `Leaderboard`).
 ##
 ## Kept in memory only for now, so it resets when the game closes. Each entry is
-## a Dictionary { "name": String, "score": int, "time": float, "levels": int } so it can be
+## a Dictionary { "name": String, "score": int, "time": float, "level": int } so it can be
 ## saved as-is later (e.g. JSON or ConfigFile) without changing callers.
 ##
 ## Ranking: more gold first; on equal gold the faster run wins, and on a full tie
@@ -22,12 +22,12 @@ var entries: Array[Dictionary] = []
 
 
 ## Adds a run and returns its rank (0 = first), or -1 if it didn't make the list.
-## levels = how many levels the run completed.
-func add_entry(player_name: String, score: int, time: float, levels: int = 1) -> int:
+## level = the level the run reached (1 = the first).
+func add_entry(player_name: String, score: int, time: float, level: int = 1) -> int:
 	player_name = player_name.strip_edges().left(MAX_NAME_LENGTH)
 	if player_name.is_empty():
 		player_name = DEFAULT_NAME
-	var entry := {"name": player_name, "score": score, "time": time, "levels": levels}
+	var entry := {"name": player_name, "score": score, "time": time, "level": level}
 	var rank := entries.size()
 	for i in entries.size():
 		if _ranks_above(entry, entries[i]):
