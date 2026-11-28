@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemy_data.gd" id="1_xn6jp"]
+[ext_resource type="SpriteFrames" path="res://resources/enemies/frames/paddle_shark_frames.tres" id="2_gh2qf"]
+
+[resource]
+script = ExtResource("1_xn6jp")
+display_name = "Paddle Shark"
+damage = 15
+sprite_frames = ExtResource("2_gh2qf")
+sprite_offset = Vector2(12, -43)
+collision_radius = 42.0
+weight = 2.0

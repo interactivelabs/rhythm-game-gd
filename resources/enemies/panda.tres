@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemy_data.gd" id="1_7iqnq"]
+[ext_resource type="SpriteFrames" path="res://resources/enemies/frames/panda_frames.tres" id="2_w52pi"]
+
+[resource]
+script = ExtResource("1_7iqnq")
+display_name = "Panda"
+damage = 15
+sprite_frames = ExtResource("2_w52pi")
+sprite_offset = Vector2(-3, -42)
+collision_radius = 45.0
+weight = 2.0

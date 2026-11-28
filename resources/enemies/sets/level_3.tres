@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EnemySet" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemy_data.gd" id="1_hsx8c"]
+[ext_resource type="Resource" path="res://resources/enemies/lizard.tres" id="2_v2vta"]
+[ext_resource type="Resource" path="res://resources/enemies/paddle_shark.tres" id="3_qq0bn"]
+[ext_resource type="Resource" path="res://resources/enemies/minotaur.tres" id="4_ffln0"]
+[ext_resource type="Script" path="res://scripts/enemy_set.gd" id="5_ol3dw"]
+
+[resource]
+script = ExtResource("5_ol3dw")
+enemies = Array[ExtResource("1_hsx8c")]([ExtResource("2_v2vta"), ExtResource("3_qq0bn"), ExtResource("4_ffln0")])

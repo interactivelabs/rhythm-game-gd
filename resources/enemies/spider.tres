@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemy_data.gd" id="1_vxlw4"]
+[ext_resource type="SpriteFrames" path="res://resources/enemies/frames/spider_frames.tres" id="2_rmfkl"]
+
+[resource]
+script = ExtResource("1_vxlw4")
+display_name = "Spider"
+sprite_frames = ExtResource("2_rmfkl")
+sprite_offset = Vector2(0, -44)
+collision_radius = 37.0
+weight = 3.0

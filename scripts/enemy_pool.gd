@@ -7,8 +7,20 @@ extends LanePool
 ## Emitted when an enemy actually damaged the player (for sounds/effects).
 signal hit_player(enemy: EnemyData, at: Vector2)
 
-## Enemy types that can spawn. See resources/enemies/.
-@export var enemies: Array[EnemyData] = []
+## Enemy types per level: level 1 uses the first set, level 2 the second, and
+## so on, starting over after the last (like the Music playlist). Only the
+## looks change between levels; keep damage on the same tiers so later levels
+## are harder only because the world speeds up faster.
+@export var enemy_sets: Array[EnemySet] = []
+
+## Enemy types that can spawn this level (picked from enemy_sets in _ready).
+var enemies: Array[EnemyData] = []
+
+
+func _ready() -> void:
+	if not enemy_sets.is_empty():
+		enemies = enemy_sets[GameManager.level % enemy_sets.size()].enemies
+	super()
 
 
 func _weights() -> PackedFloat32Array:
