@@ -9,7 +9,9 @@ signal run_seconds_changed(seconds: int)
 ## Emitted when the run starts (the player pressed right).
 signal run_started
 ## Emitted when the run is over and the world stops. completed = true when the
-## level was finished (the song ended), false when health reached 0.
+## level was finished (the song ended), false when health reached 0. A
+## finished level doesn't end the run yet: the player picks Next Level
+## (next_level()) or End Run.
 signal run_ended(completed: bool)
 ## Emitted once when night falls; fade_time is how long the change takes, so
 ## night-only things (e.g. building campfires) can fade in along with it.
@@ -41,6 +43,15 @@ var scroll_speed: float = 0.0:
 ## world never speeds up. Exported so it shows in the Remote inspector while
 ## testing.
 @export_range(0.0, 10.0, 0.05, "or_greater") var speed_scaling: float = 1.0
+## Extra speed_scaling per level after the first: 0.5 = level 2 speeds up 1.5x
+## as fast as level 1, level 3 2x, and so on (see difficulty()).
+@export_range(0.0, 5.0, 0.05, "or_greater") var difficulty_per_level: float = 0.5
+## Level of the current run, 0 = the first. Picks the song (see Music) and the
+## difficulty. Score, health and run time carry over from level to level.
+var level := 0
+## Score when the current level started, so per-level things (e.g. night falling
+## after enough gold) can count only this level's gold (see level_score()).
+var level_start_score := 0
 ## True once the player has started the run (pressed right), until it ends.
 var is_running := false
 ## True once the run has ended (finished or died). A new run needs a restart.
@@ -79,17 +90,43 @@ func start_run() -> void:
 	run_started.emit()
 
 
-## Puts every value back to the start of a run. Call before reloading the level
-## scene (GameManager is an autoload, so it outlives the scene).
+## Puts every value back to the start of a new run (level 1). Call before
+## reloading the level scene (GameManager is an autoload, so it outlives the scene).
 func reset() -> void:
+	_reset_level_state()
+	level = 0
+	level_start_score = 0
+	run_time = 0.0
+	score = 0
+	health = START_HEALTH
+
+
+## Moves on to the next level of the same run: score, health and run time are
+## kept, the difficulty goes up. Call before reloading the level scene.
+func next_level() -> void:
+	_reset_level_state()
+	level += 1
+	level_start_score = score
+
+
+## Speed-up multiplier of the current level: 1 on level 1, then
+## difficulty_per_level more on each following level.
+func difficulty() -> float:
+	return 1.0 + level * difficulty_per_level
+
+
+## Gold collected in the current level only.
+func level_score() -> int:
+	return score - level_start_score
+
+
+## Clears what belongs to a single level (shared by reset() and next_level()).
+func _reset_level_state() -> void:
 	is_running = false
 	is_over = false
 	level_completed = false
 	is_night = false
 	scroll_speed = 0.0
-	run_time = 0.0
-	score = 0
-	health = START_HEALTH
 	lane_y.clear()
 
 
@@ -140,11 +177,12 @@ func collect(pickup: PickupData) -> void:
 	add_speed(pickup.speed_gain)
 
 
-## Speeds the world up by amount px/s, scaled by speed_scaling. Only while running.
+## Speeds the world up by amount px/s, scaled by speed_scaling and the level's
+## difficulty(). Only while running.
 func add_speed(amount: float) -> void:
 	if not is_running or amount == 0.0:
 		return
-	scroll_speed += amount * speed_scaling
+	scroll_speed += amount * speed_scaling * difficulty()
 
 
 ## Makes it night (once per run). Things that change at night listen to

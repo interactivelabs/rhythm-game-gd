@@ -11,6 +11,12 @@ extends AudioStreamPlayer
 ## PitchShift effect on this player's bus (default_bus_layout.tres) shifts it
 ## back down by the same amount, so the song gets faster but stays in key.
 ## Turn it off for the classic arcade "chipmunk" speed-up.
+##
+## Each level plays the next song of the playlist (level 1 the first, ...),
+## starting over from the first after the last one.
+
+## Songs in level order. When empty, the player's own stream is used.
+@export var playlist: Array[AudioStream] = []
 
 ## Keep the song in key as it speeds up (uses the bus's PitchShift effect).
 ## Can be toggled while the game runs (Remote inspector) to compare.
@@ -31,6 +37,8 @@ var _effect_index := -1
 
 
 func _ready() -> void:
+	if not playlist.is_empty():
+		stream = playlist[GameManager.level % playlist.size()]
 	_find_pitch_shift()
 	_apply_pitch_mode()
 	finished.connect(_on_finished)

@@ -1,6 +1,7 @@
 class_name NightOverlay
 extends ColorRect
-## Turns the world to night once the player has night_score gold: calls
+## Turns the world to night once the player has collected night_score gold in
+## the current level (so every level starts in daylight): calls
 ## GameManager.start_night(), then follows GameManager.night_amount() to slowly
 ## fade in a moonlight colour grade (shaders/night.gdshader). The light part of the grade follows the player.
 ##
@@ -8,10 +9,10 @@ extends ColorRect
 ## (terrain, decorations, enemies, pickups, player) but not the feedback popups
 ## (z 20), night-only lights like building campfires (z 15), or the HUD / end
 ## screen (CanvasLayers, always drawn on top).
-## Stays night until the scene reloads (Play Again), which brings back the day.
+## Stays night until the scene reloads (Next Level / Play Again), which brings back the day.
 ## Hidden during the day, so it costs nothing until night falls.
 
-## Gold needed for night to fall.
+## Gold (collected this level) needed for night to fall.
 @export var night_score: int = 3000
 ## Seconds the change from day to night takes.
 @export var transition_time: float = 15.0
@@ -39,8 +40,8 @@ func _process(_delta: float) -> void:
 		(material as ShaderMaterial).set_shader_parameter(&"light_center", light)
 
 
-func _on_score_changed(score: int) -> void:
-	if score >= night_score:
+func _on_score_changed(_score: int) -> void:
+	if GameManager.level_score() >= night_score:
 		GameManager.start_night(transition_time)
 
 

@@ -115,12 +115,26 @@ layout_mode = 2
 size_flags_horizontal = 4
 theme_override_constants/h_separation = 24
 theme_override_constants/v_separation = 0
-columns = 4
+columns = 5
 
 [node name="Buttons" type="HBoxContainer" parent="Root/Center/Panel/VBox"]
 layout_mode = 2
 alignment = 1
 theme_override_constants/separation = 16
+
+[node name="NextLevelButton" type="Button" parent="Root/Center/Panel/VBox/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(180, 64)
+layout_mode = 2
+theme_type_variation = &"BlueButton"
+text = "Next Level"
+
+[node name="EndRunButton" type="Button" parent="Root/Center/Panel/VBox/Buttons"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(160, 64)
+layout_mode = 2
+theme_type_variation = &"RedButton"
+text = "End Run"
 
 [node name="PlayAgainButton" type="Button" parent="Root/Center/Panel/VBox/Buttons"]
 unique_name_in_owner = true

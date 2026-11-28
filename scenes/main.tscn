@@ -33,6 +33,7 @@
 [ext_resource type="Script" uid="uid://xwgug588qvmy" path="res://scripts/lane_director.gd" id="17_director"]
 [ext_resource type="Script" uid="uid://sp7ddxj0xo32" path="res://scripts/music.gd" id="18_music"]
 [ext_resource type="AudioStream" uid="uid://bgw1tmy1lc2no" path="res://assets/Music/zara-larsson-lush-life.mp3" id="19_song"]
+[ext_resource type="AudioStream" uid="uid://d1rrovirw6uvs" path="res://assets/Music/Chappell_Roan_-_Pink_Pony_Club.mp3" id="19_song2"]
 [ext_resource type="PackedScene" path="res://scenes/ui/end_screen.tscn" id="20_end_screen"]
 [ext_resource type="Script" uid="uid://cobmkmya1b6p4" path="res://scripts/sound_effects.gd" id="21_sfx"]
 [ext_resource type="AudioStream" uid="uid://b6tdgklnnhwjf" path="res://assets/Sounds/coin.wav" id="22_coin"]
@@ -134,6 +135,7 @@ stream = ExtResource("19_song")
 volume_db = -62.035
 bus = &"Music"
 script = ExtResource("18_music")
+playlist = Array[AudioStream]([ExtResource("19_song"), ExtResource("19_song2")])
 
 [node name="EndScreen" parent="." unique_id=216892611 instance=ExtResource("20_end_screen")]
 
