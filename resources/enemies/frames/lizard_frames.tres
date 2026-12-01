@@ -1,8 +1,8 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://dxljkigbmlsoa"]
 
-[ext_resource type="Texture2D" path="res://assets/Enemies/Lizard/Lizard_Attack.png" id="1_isj85"]
-[ext_resource type="Texture2D" path="res://assets/Enemies/Lizard/Lizard_Idle.png" id="2_jicgk"]
-[ext_resource type="Texture2D" path="res://assets/Enemies/Lizard/Lizard_Run.png" id="3_wmqm2"]
+[ext_resource type="Texture2D" uid="uid://txfduo0xttwl" path="res://assets/Enemies/Lizard/Lizard_Attack.png" id="1_isj85"]
+[ext_resource type="Texture2D" uid="uid://df4vno2uww0ob" path="res://assets/Enemies/Lizard/Lizard_Idle.png" id="2_jicgk"]
+[ext_resource type="Texture2D" uid="uid://cevhyd6cef7h8" path="res://assets/Enemies/Lizard/Lizard_Run.png" id="3_wmqm2"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ejsap"]
 atlas = ExtResource("1_isj85")

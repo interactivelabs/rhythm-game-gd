@@ -26,7 +26,7 @@
 [ext_resource type="PackedScene" path="res://scenes/pickup.tscn" id="12_pickup_scene"]
 [ext_resource type="Script" uid="uid://du6vu4ajhwrw3" path="res://scripts/enemy_pool.gd" id="13_enemy_pool"]
 [ext_resource type="PackedScene" uid="uid://bdkks35xowd7q" path="res://scenes/enemy.tscn" id="14_enemy_scene"]
-[ext_resource type="Script" path="res://scripts/enemy_set.gd" id="15_enemy_set"]
+[ext_resource type="Script" uid="uid://c6dcccxgueah7" path="res://scripts/enemy_set.gd" id="15_enemy_set"]
 [ext_resource type="Resource" path="res://resources/enemies/sets/level_1.tres" id="16_enemies_l1"]
 [ext_resource type="Resource" path="res://resources/enemies/sets/level_2.tres" id="16_enemies_l2"]
 [ext_resource type="Resource" path="res://resources/enemies/sets/level_3.tres" id="16_enemies_l3"]
@@ -48,7 +48,7 @@
 [ext_resource type="Texture2D" uid="uid://wwnbpe7wlqxr" path="res://assets/UIElements/Icons/Icon_03.png" id="34_coin_icon"]
 [ext_resource type="Script" uid="uid://f67qb3nwuhge" path="res://scripts/night_overlay.gd" id="40_night"]
 [ext_resource type="Shader" uid="uid://c6bx1p68r8qjt" path="res://shaders/night.gdshader" id="41_night_shader"]
-[ext_resource type="PackedScene" path="res://scenes/ui/start_screen.tscn" id="42_start_screen"]
+[ext_resource type="PackedScene" uid="uid://tvoe2v20ghd5" path="res://scenes/ui/start_screen.tscn" id="42_start_screen"]
 
 [sub_resource type="ShaderMaterial" id="night_material"]
 shader = ExtResource("41_night_shader")
@@ -133,7 +133,6 @@ tile_layer = NodePath("../TerrainGround/Ground")
 
 [node name="Music" type="AudioStreamPlayer" parent="." unique_id=1417023219]
 stream = ExtResource("19_song")
-volume_db = -62.035
 bus = &"Music"
 script = ExtResource("18_music")
 playlist = Array[AudioStream]([ExtResource("19_song"), ExtResource("19_song2")])

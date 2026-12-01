@@ -1,8 +1,8 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://b870u215hqn1g"]
 
-[ext_resource type="Texture2D" path="res://assets/Enemies/Spider/Spider_Attack.png" id="1_q4end"]
-[ext_resource type="Texture2D" path="res://assets/Enemies/Spider/Spider_Idle.png" id="2_3d82x"]
-[ext_resource type="Texture2D" path="res://assets/Enemies/Spider/Spider_Run.png" id="3_8ab2c"]
+[ext_resource type="Texture2D" uid="uid://bwjoxd1x65w1l" path="res://assets/Enemies/Spider/Spider_Attack.png" id="1_q4end"]
+[ext_resource type="Texture2D" uid="uid://c7trjaop6ng1w" path="res://assets/Enemies/Spider/Spider_Idle.png" id="2_3d82x"]
+[ext_resource type="Texture2D" uid="uid://cw33yn1b7mbyx" path="res://assets/Enemies/Spider/Spider_Run.png" id="3_8ab2c"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_vyn7q"]
 atlas = ExtResource("1_q4end")

@@ -1,8 +1,8 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://bsam30wu784wu"]
 
-[ext_resource type="Texture2D" path="res://assets/Enemies/Paddle Shark/Paddle Shark_Attack.png" id="1_qan0r"]
-[ext_resource type="Texture2D" path="res://assets/Enemies/Paddle Shark/Paddle Shark_Idle.png" id="2_wttpd"]
-[ext_resource type="Texture2D" path="res://assets/Enemies/Paddle Shark/Paddle Shark_Run.png" id="3_3v4be"]
+[ext_resource type="Texture2D" uid="uid://dojvio0mbw812" path="res://assets/Enemies/Paddle Shark/Paddle Shark_Attack.png" id="1_qan0r"]
+[ext_resource type="Texture2D" uid="uid://736ntty440nn" path="res://assets/Enemies/Paddle Shark/Paddle Shark_Idle.png" id="2_wttpd"]
+[ext_resource type="Texture2D" uid="uid://y1fyf114wsp2" path="res://assets/Enemies/Paddle Shark/Paddle Shark_Run.png" id="3_3v4be"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_t7lur"]
 atlas = ExtResource("1_qan0r")

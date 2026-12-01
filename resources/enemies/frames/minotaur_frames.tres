@@ -1,8 +1,8 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://d0x0oetyel2fp"]
 
-[ext_resource type="Texture2D" path="res://assets/Enemies/Minotaur/Minotaur_Attack.png" id="1_ltp14"]
-[ext_resource type="Texture2D" path="res://assets/Enemies/Minotaur/Minotaur_Idle.png" id="2_gnlcj"]
-[ext_resource type="Texture2D" path="res://assets/Enemies/Minotaur/Minotaur_Walk.png" id="3_jrv38"]
+[ext_resource type="Texture2D" uid="uid://bmkyfp6gb5611" path="res://assets/Enemies/Minotaur/Minotaur_Attack.png" id="1_ltp14"]
+[ext_resource type="Texture2D" uid="uid://3pq6acj05bam" path="res://assets/Enemies/Minotaur/Minotaur_Idle.png" id="2_gnlcj"]
+[ext_resource type="Texture2D" uid="uid://lum75ukn7s44" path="res://assets/Enemies/Minotaur/Minotaur_Walk.png" id="3_jrv38"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_815hx"]
 atlas = ExtResource("1_ltp14")

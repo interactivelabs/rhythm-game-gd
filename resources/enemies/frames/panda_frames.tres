@@ -1,8 +1,8 @@
-[gd_resource type="SpriteFrames" format=3]
+[gd_resource type="SpriteFrames" format=3 uid="uid://dmfme3gh82ots"]
 
-[ext_resource type="Texture2D" path="res://assets/Enemies/Panda/Panda_Attack.png" id="1_hq0yl"]
-[ext_resource type="Texture2D" path="res://assets/Enemies/Panda/Panda_Idle.png" id="2_dqug6"]
-[ext_resource type="Texture2D" path="res://assets/Enemies/Panda/Panda_Run.png" id="3_jbba2"]
+[ext_resource type="Texture2D" uid="uid://bwmw77bp8tuyy" path="res://assets/Enemies/Panda/Panda_Attack.png" id="1_hq0yl"]
+[ext_resource type="Texture2D" uid="uid://bmobgfrqylhda" path="res://assets/Enemies/Panda/Panda_Idle.png" id="2_dqug6"]
+[ext_resource type="Texture2D" uid="uid://cwrjn7ogje6aw" path="res://assets/Enemies/Panda/Panda_Run.png" id="3_jbba2"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_7iaf3"]
 atlas = ExtResource("1_hq0yl")
