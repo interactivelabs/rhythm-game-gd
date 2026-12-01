@@ -115,7 +115,7 @@ func _add_score_row(rank: int, highlighted: bool) -> void:
 ## Run time as mm:ss.
 static func _format_time(seconds: float) -> String:
 	var s := int(seconds)
-	return "%02d:%02d" % [s / 60, s % 60]
+	return "%02d:%02d" % [floori(s / 60.0), s % 60]
 
 
 func _on_next_level_pressed() -> void:

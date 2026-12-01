@@ -28,4 +28,4 @@ func _on_score_changed(score: int) -> void:
 
 ## Shows run time as mm:ss.
 func _on_run_seconds_changed(seconds: int) -> void:
-	time_label.text = "%02d:%02d" % [seconds / 60, seconds % 60]
+	time_label.text = "%02d:%02d" % [floori(seconds / 60.0), seconds % 60]

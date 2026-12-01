@@ -43,7 +43,7 @@ var _anim_time := 0.0
 ## Bounding box of the non-transparent pixels across all frames of a horizontal
 ## strip, relative to a frame's top-left. Slow-ish: call once and cache the result.
 static func measure_visible(texture: Texture2D, hframes: int) -> Rect2:
-	var size := Vector2i(texture.get_width() / hframes, texture.get_height())
+	var size := Vector2i(floori(texture.get_width() / float(hframes)), texture.get_height())
 	var img := texture.get_image()
 	var bounds := Rect2i()
 	for f in hframes:

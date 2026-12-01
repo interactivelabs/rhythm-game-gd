@@ -159,6 +159,9 @@ const { src = "https://<dl-toys domain>/rhythm/index.html" } = Astro.props;
   - the game plays at `lmgb.dev/games/rhythm`
   - in the web build, check the night shader and the music speed-up (web uses
     the Compatibility renderer)
+  - high scores survive a reload inside the lmgb.dev iframe (saved to
+    `user://leaderboard.json`, i.e. the iframe's IndexedDB; also try Safari,
+    which may expire cross-site iframe storage)
 
 ## Local testing (already working)
 
