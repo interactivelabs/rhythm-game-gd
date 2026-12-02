@@ -63,7 +63,7 @@ The web preset has `variant/thread_support=false`, so no COOP/COEP
       extensions, so this is a light deterrent and may block a few real
       players. It would also block a local Astro dev server (`localhost`) unless
       that's allowed too.
-- [ ] **Log in once from WSL:** `npx wrangler login`.
+- [x] **`cf` CLI set up** in WSL.
 
 **About CORS:** an R2 CORS policy is not access control. Browsers only check it
 when a script fetches files from another domain, and nothing does that in the
@@ -80,40 +80,36 @@ Zstandard or Brotli rather than gzip; all are fine. Requirements:
 
 ## Still to build in this repo
 
-### `tools/deploy_web.sh`
+### `tools/deploy_web.sh` (done)
 
-A separate script, next to `export_web.sh` and `serve_web.sh`. It needs the
-**bucket name** and the **custom domain**, which are still open (see below).
+Uploads `build/publish/` to the `rhythm-game-gd` bucket under `rhythm/` with the
+Cloudflare `cf` CLI (`cf r2 objects put`), setting each file's content type:
 
-- **Upload** each file in `build/publish/` (made by `tools/export_web.sh --publish`)
-  to `<bucket>/rhythm/<file>` with
-  `npx wrangler r2 object put ... --remote` (wrangler defaults to local storage
-  without `--remote`).
-- **Set each file's content type explicitly:**
+| File | Content type |
+|---|---|
+| `.html` | `text/html` |
+| `.js` | `text/javascript` |
+| `.wasm` | `application/wasm` |
+| `.pck` | `application/octet-stream` |
+| `.png` | `image/png` |
 
-  | File | Content type |
-  |---|---|
-  | `.html` | `text/html` |
-  | `.js` | `text/javascript` |
-  | `.wasm` | `application/wasm` |
-  | `.pck` | `application/octet-stream` |
-  | `.png` | `image/png` |
+- `index.html` is uploaded **last**, so it never points at files not yet there.
+- With `CF_DOMAIN=<domain>` it then purges `<domain>/rhythm/` from the cache
+  (`cf cache purge` by prefix, available on Free) and prints `index.wasm`'s
+  `content-type` / `content-encoding`.
+- `--dry-run` shows the requests without sending them.
+- **Cache-Control isn't set on the objects** (`cf r2 objects put` has no option
+  for it). Set it with Cache Rules on the custom domain: bypass or a very short
+  TTL for `/rhythm/index.html`; a longer edge TTL for the rest, but a browser
+  TTL of only a few hours, since purging doesn't clear browsers' copies.
+- File names are fixed (`index.*`), so each deploy overwrites the last.
 
-- **Caching:** file names are fixed (`index.*`), so each deploy overwrites the
-  last one. `index.html` gets `Cache-Control: no-cache`; the other files can
-  cache longer. **After every deploy, purge the cache** for `/rhythm/*` in
-  Cloudflare (dashboard, or the API from the script). Otherwise a player can
-  get a new `index.html` with an old cached `.pck`/`.wasm`, and `index.js` must
-  match its `.wasm` exactly. Browsers may also keep old copies until their
-  `max-age` runs out, so keep it modest (e.g. a few hours) rather than a year.
-- `build/publish/` holds only files to upload (it's wiped before each publish
-  export, and has no `.gdignore`).
-- **Afterwards, check compression** and print the result:
-  ```bash
-  curl -sI -H "Accept-Encoding: zstd, br, gzip" https://<domain>/rhythm/index.wasm | grep -i content-encoding
-  ```
+Workflow: `tools/export_web.sh --publish && CF_DOMAIN=<domain> tools/deploy_web.sh`.
 
-Workflow: `tools/export_web.sh --publish && tools/deploy_web.sh`.
+**First deploy, check:** the dry-run shows the key as `rhythm%2Findex.wasm`.
+Confirm the R2 dashboard shows a `rhythm/` folder, not a literally named
+object. If not, fall back to `npx wrangler r2 object put
+rhythm-game-gd/rhythm/<file> --file ... --content-type ... --remote`.
 
 ### Astro component (in the lmgb.dev repo, not this one)
 
@@ -161,9 +157,9 @@ const { src = "https://<dl-toys domain>/rhythm/index.html" } = Astro.props;
 
 ## Open items
 
-- [ ] R2 bucket name
+- [x] R2 bucket name: `rhythm-game-gd`
 - [ ] Custom domain the bucket serves from on `dl-toys.com`
-- [ ] Then: write `tools/deploy_web.sh`, deploy, and verify:
+- [ ] Then: deploy with `tools/deploy_web.sh` and verify:
   - `content-encoding` is set on `index.wasm`
   - `frame-ancestors` blocks embedding from another origin
   - the game plays at `lmgb.dev/games/rhythm`
