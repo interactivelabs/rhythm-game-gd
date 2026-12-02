@@ -37,6 +37,9 @@ Measured from the current export (`tools/export_web.sh`):
 So a player downloads about 23 MB today, or about 15 MB if the songs are
 re-encoded (see Optional below).
 
+The web preset exports scripts as compressed binary tokens
+(`script_export_mode=2`): smaller and not plain-text source in the `.pck`.
+
 The web preset has `variant/thread_support=false`, so no COOP/COEP
 (cross-origin isolation) headers are needed anywhere.
 
@@ -82,7 +85,8 @@ Zstandard or Brotli rather than gzip; all are fine. Requirements:
 A separate script, next to `export_web.sh` and `serve_web.sh`. It needs the
 **bucket name** and the **custom domain**, which are still open (see below).
 
-- **Upload** each file in `build/` to `<bucket>/rhythm/<file>` with
+- **Upload** each file in `build/publish/` (made by `tools/export_web.sh --publish`)
+  to `<bucket>/rhythm/<file>` with
   `npx wrangler r2 object put ... --remote` (wrangler defaults to local storage
   without `--remote`).
 - **Set each file's content type explicitly:**
@@ -95,15 +99,21 @@ A separate script, next to `export_web.sh` and `serve_web.sh`. It needs the
   | `.pck` | `application/octet-stream` |
   | `.png` | `image/png` |
 
-- **Short caching on `index.html`** (e.g. `Cache-Control: no-cache`) so new
-  deploys show up right away. The other files can cache longer.
-- **Skip `.gdignore`** and anything not part of the export.
+- **Caching:** file names are fixed (`index.*`), so each deploy overwrites the
+  last one. `index.html` gets `Cache-Control: no-cache`; the other files can
+  cache longer. **After every deploy, purge the cache** for `/rhythm/*` in
+  Cloudflare (dashboard, or the API from the script). Otherwise a player can
+  get a new `index.html` with an old cached `.pck`/`.wasm`, and `index.js` must
+  match its `.wasm` exactly. Browsers may also keep old copies until their
+  `max-age` runs out, so keep it modest (e.g. a few hours) rather than a year.
+- `build/publish/` holds only files to upload (it's wiped before each publish
+  export, and has no `.gdignore`).
 - **Afterwards, check compression** and print the result:
   ```bash
   curl -sI -H "Accept-Encoding: zstd, br, gzip" https://<domain>/rhythm/index.wasm | grep -i content-encoding
   ```
 
-Workflow: `tools/export_web.sh && tools/deploy_web.sh`.
+Workflow: `tools/export_web.sh --publish && tools/deploy_web.sh`.
 
 ### Astro component (in the lmgb.dev repo, not this one)
 
@@ -166,7 +176,9 @@ const { src = "https://<dl-toys domain>/rhythm/index.html" } = Astro.props;
 ## Local testing (already working)
 
 ```bash
-tools/export_web.sh     # Godot headless export -> build/
+tools/export_web.sh           # Godot headless export -> build/
+tools/export_web.sh --publish # distribution build -> build/publish/
+                              # also served at http://localhost:8000/publish/
 tools/serve_web.sh      # http://localhost:8000, Ctrl+C to stop
 ```
 
