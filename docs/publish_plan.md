@@ -7,11 +7,11 @@ files from the site itself.
 
 - **The page lives on `lmgb.dev/games/rhythm`.** That's the Astro site, deployed
   statically on Vercel. It shows only a click-to-play component.
-- **All of Godot's files live in Cloudflare R2**, under `rhythm/` in a bucket
-  served from a custom domain on `dl-toys.com` (a Cloudflare zone). No new
-  subdomain is needed.
+- **All of Godot's files live in Cloudflare R2**, under `rhythm/` in the
+  `dl-toys-v1-static` bucket, served from the custom domain
+  `static.dl-toys.com` (in the `dl-toys.com` zone).
 - **The game is embedded with an iframe** pointing at
-  `https://<dl-toys domain>/rhythm/index.html`.
+  `https://static.dl-toys.com/rhythm/index.html`.
   - **No CORS needed:** inside the iframe, every file Godot loads (`index.js`,
     `.wasm`, `.pck`, audio worklets) comes from the same R2 domain.
   - **The loader and engine stay together on R2.** `index.js` must match its
@@ -45,8 +45,7 @@ The web preset has `variant/thread_support=false`, so no COOP/COEP
 
 ## Cloudflare setup (manual, on the dl-toys.com account)
 
-- [ ] **Pick the bucket** (existing or new) and confirm it's on a **custom domain**
-      on `dl-toys.com`. WAF rules, caching and compression only apply on a
+- [x] **Bucket `dl-toys-v1-static` on the custom domain `static.dl-toys.com`.** WAF rules, caching and compression only apply on a
       custom domain, not on `r2.dev`.
 - [ ] **Turn off the bucket's `r2.dev` public URL.** Otherwise the files stay
       reachable there, bypassing every rule below.
@@ -82,7 +81,7 @@ Zstandard or Brotli rather than gzip; all are fine. Requirements:
 
 ### `tools/deploy_web.sh` (done)
 
-Uploads `build/publish/` to the `rhythm-game-gd` bucket under `rhythm/` with the
+Uploads `build/publish/` to the `dl-toys-v1-static` bucket under `rhythm/` with the
 Cloudflare `cf` CLI (`cf r2 objects put`), setting each file's content type:
 
 | File | Content type |
@@ -94,9 +93,10 @@ Cloudflare `cf` CLI (`cf r2 objects put`), setting each file's content type:
 | `.png` | `image/png` |
 
 - `index.html` is uploaded **last**, so it never points at files not yet there.
-- With `CF_DOMAIN=<domain>` it then purges `<domain>/rhythm/` from the cache
-  (`cf cache purge` by prefix, available on Free) and prints `index.wasm`'s
-  `content-type` / `content-encoding`.
+- Then it purges `static.dl-toys.com/rhythm/` from the cache (`cf cache purge`
+  by prefix in the `dl-toys.com` zone, available on Free) and prints
+  `index.wasm`'s `content-type` / `content-encoding`. Override with
+  `CF_DOMAIN` / `CF_ZONE`; `CF_DOMAIN=` (empty) skips the purge.
 - `--dry-run` shows the requests without sending them.
 - **Cache-Control isn't set on the objects** (`cf r2 objects put` has no option
   for it). Set it with Cache Rules on the custom domain: bypass or a very short
@@ -104,12 +104,20 @@ Cloudflare `cf` CLI (`cf r2 objects put`), setting each file's content type:
   TTL of only a few hours, since purging doesn't clear browsers' copies.
 - File names are fixed (`index.*`), so each deploy overwrites the last.
 
-Workflow: `tools/export_web.sh --publish && CF_DOMAIN=<domain> tools/deploy_web.sh`.
+Workflow: `tools/export_web.sh --publish && tools/deploy_web.sh`.
 
-**First deploy, check:** the dry-run shows the key as `rhythm%2Findex.wasm`.
-Confirm the R2 dashboard shows a `rhythm/` folder, not a literally named
-object. If not, fall back to `npx wrangler r2 object put
-rhythm-game-gd/rhythm/<file> --file ... --content-type ... --remote`.
+**First deploy verified (2026-12-02)** on `static.dl-toys.com/rhythm/`:
+
+| File | `content-type` | `content-encoding` |
+|---|---|---|
+| `index.html` | `text/html` | `zstd` |
+| `index.js` | `text/javascript` | `zstd` |
+| `index.wasm` | `application/wasm` | `zstd` |
+| `index.pck` | `application/octet-stream` | none (MP3/Ogg data, expected) |
+
+Keys are stored as `rhythm/<file>` (the `%2F` in the dry-run was only display).
+`cf-cache-status` is `DYNAMIC` on every file, so nothing is cached at the edge
+yet: that's the Cache Rules item below.
 
 ### Astro component (in the lmgb.dev repo, not this one)
 
@@ -117,7 +125,7 @@ rhythm-game-gd/rhythm/<file> --file ... --content-type ... --remote`.
 
 ```astro
 ---
-const { src = "https://<dl-toys domain>/rhythm/index.html" } = Astro.props;
+const { src = "https://static.dl-toys.com/rhythm/index.html" } = Astro.props;
 ---
 <div class="game" data-src={src}>
   <button type="button">▶ Play</button>
@@ -157,10 +165,11 @@ const { src = "https://<dl-toys domain>/rhythm/index.html" } = Astro.props;
 
 ## Open items
 
-- [x] R2 bucket name: `rhythm-game-gd`
-- [ ] Custom domain the bucket serves from on `dl-toys.com`
-- [ ] Then: deploy with `tools/deploy_web.sh` and verify:
-  - `content-encoding` is set on `index.wasm`
+- [x] R2 bucket name: `dl-toys-v1-static`
+- [x] Custom domain: `static.dl-toys.com`
+- [ ] **Cache Rules** on `static.dl-toys.com/rhythm/` (files are `DYNAMIC` now)
+- [ ] Verify:
+  - [x] content types and `content-encoding` (see the deploy section)
   - `frame-ancestors` blocks embedding from another origin
   - the game plays at `lmgb.dev/games/rhythm`
   - in the web build, check the night shader and the music speed-up (web uses

@@ -5,22 +5,25 @@
 #   tools/deploy_web.sh [--dry-run]
 #
 # Environment:
-#   CF_DOMAIN  custom domain the bucket is served from. When set, the cache
-#              for <domain>/rhythm/ is purged after the upload and the
-#              content type / compression of index.wasm is checked.
-#              Without it, purge the cache yourself afterwards.
-#   BUCKET     R2 bucket (default: rhythm-game-gd)
+#   CF_DOMAIN  custom domain the bucket is served from (default:
+#              static.dl-toys.com). The cache for <domain>/rhythm/ is purged
+#              after the upload and index.wasm's content type / compression is
+#              checked. Set it empty (CF_DOMAIN=) to skip both.
+#   CF_ZONE    zone the domain belongs to (default: its last two labels,
+#              e.g. dl-toys.com)
+#   BUCKET     R2 bucket (default: dl-toys-v1-static)
 #
 # index.html is uploaded last, so it never points at files that aren't there.
 # Cache-Control isn't set here (cf r2 objects put has no option for it); it's
 # handled by Cache Rules on the custom domain.
 #
 # Typical use:
-#   tools/export_web.sh --publish && CF_DOMAIN=<domain> tools/deploy_web.sh
+#   tools/export_web.sh --publish && tools/deploy_web.sh
 set -euo pipefail
 
 BUCKET="${BUCKET:-dl-toys-v1-static}"
 PREFIX="rhythm"
+CF_DOMAIN="${CF_DOMAIN-static.dl-toys.com}"
 SRC="build/publish"
 cd "$(dirname "$0")/.."
 
@@ -28,7 +31,7 @@ dry=()
 case "${1:-}" in
   "") ;;
   --dry-run) dry=(--dry-run) ;;
-  -h|--help) sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+  -h|--help) sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
   *) echo "Unknown option: $1 (use --dry-run or --help)" >&2; exit 2 ;;
 esac
 
@@ -69,8 +72,9 @@ if [[ -z "${CF_DOMAIN:-}" ]]; then
   exit 0
 fi
 
-echo "Purging cache for $CF_DOMAIN/$PREFIX/ ..."
-cf cache purge --zone "$CF_DOMAIN" --force "${dry[@]}" \
+zone="${CF_ZONE:-$(echo "$CF_DOMAIN" | awk -F. '{print $(NF-1)"."$NF}')}"
+echo "Purging cache for $CF_DOMAIN/$PREFIX/ (zone $zone) ..."
+cf cache purge --zone "$zone" --force "${dry[@]}" \
   --body "{\"prefixes\":[\"$CF_DOMAIN/$PREFIX/\"]}"
 
 [[ ${#dry[@]} -gt 0 ]] && exit 0
